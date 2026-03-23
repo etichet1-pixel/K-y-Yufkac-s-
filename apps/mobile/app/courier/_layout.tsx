@@ -1,0 +1,10 @@
+import { Stack } from 'expo-router';
+
+export default function CourierLayout() {
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="route/[id]" options={{ presentation: 'card' }} />
+    </Stack>
+  );
+}
