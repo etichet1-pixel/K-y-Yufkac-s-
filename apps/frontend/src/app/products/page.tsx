@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import AppLayout from '@/components/layout/AppLayout';
 import { productsApi } from '@/lib/api';
 import { formatCurrency } from '@/lib/utils';
-import { Plus, AlertTriangle, Edit2, Package } from 'lucide-react';
+import { Plus, AlertTriangle, Edit2, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -39,6 +39,18 @@ export default function ProductsPage() {
     } catch { toast.error('Hata oluştu'); }
   };
 
+  const handleDeactivate = async (id: string) => {
+    if (!window.confirm('Bu ürünü satıştan kaldırmak istediğinize emin misiniz?')) return;
+
+    try {
+      await productsApi.remove(id);
+      toast.success('Ürün satıştan kaldırıldı');
+      load();
+    } catch {
+      toast.error('Ürün kaldırılırken hata oluştu');
+    }
+  };
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -69,10 +81,18 @@ export default function ProductsPage() {
                   <div>
                     <h3 className="font-semibold">{p.name}</h3>
                     <span className="badge bg-primary-50 text-primary-700 mt-1">{CATEGORY_LABELS[p.category]}</span>
+                    {!p.isActive && <span className="badge bg-gray-100 text-gray-600 mt-1 ml-2">Pasif</span>}
                   </div>
-                  <button onClick={() => { setEditProduct(p); setShowForm(true); }}>
-                    <Edit2 size={14} className="text-gray-400 hover:text-gray-700" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => { setEditProduct(p); setShowForm(true); }}>
+                      <Edit2 size={14} className="text-gray-400 hover:text-gray-700" />
+                    </button>
+                    {p.isActive && (
+                      <button onClick={() => handleDeactivate(p.id)} title="Ürünü satıştan kaldır">
+                        <Trash2 size={14} className="text-red-400 hover:text-red-600" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-sm mb-3">
                   <div><span className="text-gray-400">Satış: </span><span className="font-bold text-green-700">{formatCurrency(p.price)}</span></div>
